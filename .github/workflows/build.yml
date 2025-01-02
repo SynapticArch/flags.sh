@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@main
 
     - name: Set up Node.js
-      uses: actions/setup-node@v2
+      uses: actions/setup-node@main
       with:
         node-version: 16
         cache: yarn
@@ -27,7 +27,7 @@ jobs:
       run: yarn run export
 
     - name: Upload Artifacts
-      uses: actions/upload-artifact@v2
+      uses: actions/upload-artifact@main
       with:
         name: built-site
         path: ./out
