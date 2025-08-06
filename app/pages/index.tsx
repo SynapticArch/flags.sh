@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Center, Group, Paper, Text, TextInput, Title, Switch, Code, ActionIcon, useMantineColorScheme, Select, Container, Badge, Divider, Alert } from "@mantine/core";
+import { Center, Group, Paper, Text, TextInput, Title, Switch, Code, ActionIcon, useMantineColorScheme, Select, Container, Badge, Divider, Alert, useMantineTheme } from "@mantine/core";
 import { InputCaption, Label, MarkedSlider, saveText, SelectDescription, SideBySide } from "@encode42/mantine-extras";
 import { IconAlertCircle, IconArchive, IconDownload, IconTool, IconServer, IconSettings, IconCode, IconCopy, IconCheck } from "@tabler/icons";
 import { Prism } from "@mantine/prism";
@@ -53,6 +53,7 @@ interface HomeProps {
  */
 function Home({ environmentTabs, flagSelectors }: HomeProps) {
     const { colorScheme } = useMantineColorScheme();
+    const theme = useMantineTheme();
     const isDark = colorScheme === "dark";
 
     const defaultFilename = "server.jar";
@@ -153,8 +154,37 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
             }} />
 
             {/* 控制中心 */}
-            <Container size="lg" style={{ paddingTop: "2rem", paddingBottom: "2rem" }}>
-                <Center sx={{ minHeight: "100vh", padding: "2rem 0" }}>
+            <Container 
+                size="lg" 
+                style={{ 
+                    paddingTop: "2rem", 
+                    paddingBottom: "2rem",
+                    minHeight: "100vh",
+                    // 移动端优化
+                    ...(theme.fn.smallerThan('sm') ? {
+                        paddingTop: '0.5rem',
+                        paddingBottom: '0.5rem',
+                    } : {})
+                }}
+                sx={{
+                    // 响应式容器
+                    [theme.fn.smallerThan('sm')]: {
+                        padding: '0.5rem',
+                        maxWidth: '100%',
+                        minWidth: 0,
+                    },
+                    [theme.fn.largerThan('md')]: {
+                        padding: '2rem'
+                    }
+                }}
+            >
+                <Center sx={{ 
+                    minHeight: "100vh", 
+                    padding: "2rem 0",
+                    [theme.fn.smallerThan('sm')]: {
+                        padding: "0.5rem 0"
+                    }
+                }}>
                     <Paper 
                         padding="xl" 
                         shadow="xl" 
@@ -167,28 +197,50 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                             "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
                             "backdropFilter": "blur(10px)",
                             "transition": "all 0.3s ease",
-                            "&:hover": {
-                                "transform": "translateY(-2px)",
-                                "boxShadow": theme.shadows.xl
+                            "padding": '2rem',
+                            [theme.fn.smallerThan('sm')]: {
+                                padding: '0.5rem',
+                                margin: '0.25rem',
+                                maxWidth: '100%',
+                            },
+                            [theme.fn.smallerThan('md')]: {
+                                padding: '1rem'
                             }
                         })}
                     >
-                        <Group direction="column" spacing="xl" grow>
+                        <Group direction="column" spacing="xl" grow sx={{
+                            [theme.fn.smallerThan('sm')]: {
+                                spacing: 'md',
+                            }
+                        }}>
                             {/* 标题区域 */}
-                            <Group position="apart" align="center">
+                            <Group 
+                                position="apart" 
+                                align="center"
+                                sx={{
+                                    [theme.fn.smallerThan('sm')]: {
+                                        flexDirection: 'column',
+                                        gap: '0.5rem',
+                                        alignItems: 'stretch',
+                                    }
+                                }}
+                            >
                                 <PageTitle />
                                 <Badge 
-                                    size="lg" 
+                                    size="md" 
                                     variant="gradient" 
                                     gradient={{ from: 'blue', to: 'cyan' }}
-                                    leftSection={<IconServer size={16} />}
+                                    leftSection={<IconServer size={14} />}
                                     sx={{
                                         "display": "flex",
                                         "alignItems": "center",
                                         "justifyContent": "center",
-                                        "& .mantine-Badge-leftSection": {
-                                            "display": "flex",
-                                            "alignItems": "center"
+                                        "fontSize": '1rem',
+                                        "padding": '0.25rem 0.75rem',
+                                        "minWidth": 0,
+                                        [theme.fn.smallerThan('sm')]: {
+                                            fontSize: '0.75rem',
+                                            padding: '0.25rem 0.5rem',
                                         }
                                     }}
                                 >
@@ -199,19 +251,32 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                             <Divider />
 
                             {/* 主要内容区域 */}
-                            <Group grow align="flex-start" spacing="xl">
+                            <Group 
+                                grow 
+                                align="flex-start" 
+                                spacing="xl"
+                                sx={{
+                                    [theme.fn.smallerThan('md')]: {
+                                        flexDirection: 'column',
+                                        gap: '1rem',
+                                    },
+                                    [theme.fn.smallerThan('sm')]: {
+                                        gap: '0.5rem',
+                                    }
+                                }}
+                            >
                                 {/* 左侧配置面板 */}
                                 <Paper 
-                                    padding="lg" 
+                                    padding="md" 
                                     radius="md" 
                                     withBorder
                                     sx={theme => ({
                                         "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
                                         "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
                                         "transition": "all 0.2s ease",
-                                        "&:hover": {
-                                            "transform": "translateY(-1px)",
-                                            "boxShadow": theme.shadows.md
+                                        "padding": '1rem',
+                                        [theme.fn.smallerThan('sm')]: {
+                                            padding: '0.5rem',
                                         }
                                     })}
                                 >
@@ -219,7 +284,19 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                         <Group position="apart" align="center">
                                             <Group align="center" spacing="xs">
                                                 <IconSettings size={20} style={{ display: "flex", alignItems: "center" }} />
-                                                <Text size="lg" weight={600} color={isDark ? "white" : "dark"} sx={{ display: "flex", alignItems: "center" }}>
+                                                <Text 
+                                                    size="md" 
+                                                    weight={600} 
+                                                    color={isDark ? "white" : "dark"} 
+                                                    sx={{ 
+                                                        display: "flex", 
+                                                        alignItems: "center",
+                                                        fontSize: '1.1rem',
+                                                        [theme.fn.smallerThan('sm')]: {
+                                                            fontSize: '0.95rem'
+                                                        }
+                                                    }}
+                                                >
                                                     服务器配置
                                                 </Text>
                                             </Group>
@@ -231,11 +308,13 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                                 <TextInput 
                                                     defaultValue={defaultFilename} 
                                                     error={invalidFilename} 
-                                                    icon={<IconArchive />} 
+                                                    icon={<IconArchive size={16} />} 
                                                     radius="md"
+                                                    size={theme.fn.smallerThan('sm') ? 'sm' : 'md'}
                                                     styles={theme => ({
                                                         "input": {
                                                             "transition": "all 0.2s ease",
+                                                            fontSize: theme.fn.smallerThan('sm') ? '0.9rem' : '1rem',
                                                             "&:focus": {
                                                                 "transform": "scale(1.02)"
                                                             }
@@ -287,9 +366,12 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                                 onChange={value => {
                                                     setMemory(value);
                                                 }}
+                                                size={theme.fn.smallerThan('sm') ? 'sm' : 'md'}
                                                 styles={theme => ({
                                                     "thumb": {
                                                         "transition": "all 0.2s ease",
+                                                        width: theme.fn.smallerThan('sm') ? 18 : 24,
+                                                        height: theme.fn.smallerThan('sm') ? 18 : 24,
                                                         "&:hover": {
                                                             "transform": "scale(1.1)"
                                                         }
@@ -321,12 +403,14 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                                 value={selectedFlags.key} 
                                                 itemComponent={SelectDescription} 
                                                 radius="md"
+                                                size={theme.fn.smallerThan('sm') ? 'sm' : 'md'}
                                                 styles={theme => ({
                                                     "dropdown": {
                                                         "background": isDark ? theme.colors.dark[8] : theme.colors.gray[0]
                                                     },
                                                     "input": {
                                                         "transition": "all 0.2s ease",
+                                                        fontSize: theme.fn.smallerThan('sm') ? '0.9rem' : '1rem',
                                                         "&:focus": {
                                                             "transform": "scale(1.02)"
                                                         }
@@ -347,16 +431,16 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
 
                                 {/* 右侧选项面板 */}
                                 <Paper 
-                                    padding="lg" 
+                                    padding="md" 
                                     radius="md" 
                                     withBorder
                                     sx={theme => ({
                                         "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
                                         "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
                                         "transition": "all 0.2s ease",
-                                        "&:hover": {
-                                            "transform": "translateY(-1px)",
-                                            "boxShadow": theme.shadows.md
+                                        "padding": '1rem',
+                                        [theme.fn.smallerThan('sm')]: {
+                                            padding: '0.5rem',
                                         }
                                     })}
                                 >
@@ -364,7 +448,19 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                         <Group position="apart" align="center">
                                             <Group align="center" spacing="xs">
                                                 <IconSettings size={20} style={{ display: "flex", alignItems: "center" }} />
-                                                <Text size="lg" weight={600} color={isDark ? "white" : "dark"} sx={{ display: "flex", alignItems: "center" }}>
+                                                <Text 
+                                                    size="md" 
+                                                    weight={600} 
+                                                    color={isDark ? "white" : "dark"} 
+                                                    sx={{ 
+                                                        display: "flex", 
+                                                        alignItems: "center",
+                                                        fontSize: '1.1rem',
+                                                        [theme.fn.smallerThan('sm')]: {
+                                                            fontSize: '0.95rem'
+                                                        }
+                                                    }}
+                                                >
                                                     高级选项
                                                 </Text>
                                             </Group>
@@ -376,6 +472,7 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                                 label="GUI 界面" 
                                                 checked={!disabled.gui && toggles.gui} 
                                                 disabled={disabled.gui} 
+                                                size={theme.fn.smallerThan('sm') ? 'sm' : 'md'}
                                                 styles={theme => ({
                                                     "root": {
                                                         "transition": "all 0.2s ease"
@@ -392,6 +489,7 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                                 label="自动重启" 
                                                 checked={!disabled.autoRestart && toggles.autoRestart} 
                                                 disabled={disabled.autoRestart} 
+                                                size={theme.fn.smallerThan('sm') ? 'sm' : 'md'}
                                                 styles={theme => ({
                                                     "root": {
                                                         "transition": "all 0.2s ease"
@@ -408,25 +506,47 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
 
                             {/* 结果区域 */}
                             <Paper 
-                                padding="lg" 
+                                padding="md" 
                                 radius="md" 
                                 withBorder
                                 sx={theme => ({
                                     "backgroundColor": isDark ? theme.colors.dark[8] : theme.colors.gray[1],
                                     "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
                                     "transition": "all 0.2s ease",
-                                    "&:hover": {
-                                        "transform": "translateY(-1px)",
-                                        "boxShadow": theme.shadows.md
+                                    "padding": '1rem',
+                                    [theme.fn.smallerThan('sm')]: {
+                                        padding: '0.5rem',
                                     }
                                 })}
                             >
                                 <Group direction="column" spacing="md">
-                                    <Group position="apart" align="center">
+                                    <Group 
+                                        position="apart" 
+                                        align="center"
+                                        sx={{
+                                            [theme.fn.smallerThan('sm')]: {
+                                                flexDirection: 'column',
+                                                gap: '0.5rem',
+                                                alignItems: 'stretch'
+                                            }
+                                        }}
+                                    >
                                         <Label label={
                                             <Group align="center" spacing="xs">
                                                 <IconCode size={24} style={{ display: "flex", alignItems: "center" }} />
-                                                <Text size="xl" weight={700} color={isDark ? "white" : "dark"} sx={{ display: "flex", alignItems: "center" }}>
+                                                <Text 
+                                                    size="lg" 
+                                                    weight={700} 
+                                                    color={isDark ? "white" : "dark"} 
+                                                    sx={{ 
+                                                        display: "flex", 
+                                                        alignItems: "center",
+                                                        fontSize: '1.1rem',
+                                                        [theme.fn.smallerThan('sm')]: {
+                                                            fontSize: '0.95rem'
+                                                        }
+                                                    }}
+                                                >
                                                     生成的启动脚本
                                                 </Text>
                                             </Group>
@@ -436,7 +556,7 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                             <ActionIcon 
                                                 color="blue" 
                                                 variant="light" 
-                                                size="md" 
+                                                size={theme.fn.smallerThan('sm') ? 'sm' : 'md'} 
                                                 radius="xl"
                                                 title="复制到剪贴板"
                                                 onClick={copyToClipboard}
@@ -452,7 +572,7 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                             <ActionIcon 
                                                 color="green" 
                                                 variant="light" 
-                                                size="md" 
+                                                size={theme.fn.smallerThan('sm') ? 'sm' : 'md'} 
                                                 radius="xl"
                                                 title="下载当前脚本" 
                                                 disabled={disabled.download} 
@@ -478,6 +598,7 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                                 "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
                                                 "borderRadius": theme.radius.xs,
                                                 "transition": "all 0.2s ease",
+                                                fontSize: theme.fn.smallerThan('sm') ? '0.85rem' : '1rem',
                                                 "&:hover": {
                                                     "transform": "scale(1.05)"
                                                 }
@@ -487,8 +608,19 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                             },
                                             "tab": {
                                                 "transition": "all 0.2s ease",
+                                                fontSize: theme.fn.smallerThan('sm') ? '0.85rem' : '1rem',
                                                 "&:hover": {
                                                     "transform": "translateY(-1px)"
+                                                },
+                                                [theme.fn.smallerThan('sm')]: {
+                                                    padding: '0.25rem 0.5rem'
+                                                }
+                                            },
+                                            // 响应式调整
+                                            "tabsList": {
+                                                [theme.fn.smallerThan('sm')]: {
+                                                    flexWrap: 'wrap',
+                                                    gap: '0.25rem'
                                                 }
                                             }
                                         })} 
@@ -524,26 +656,30 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                             </Paper>
 
                             {/* 警告和底部链接 */}
-                            <Group direction="column" spacing="md">
+                            <Group direction="column" spacing="md" sx={{
+                                [theme.fn.smallerThan('sm')]: {
+                                    spacing: 'sm',
+                                }
+                            }}>
                                 {/* 低内存警告 */}
                                 {memory < 4 && (
-                                                                    <Alert 
-                                    icon={<IconAlertCircle size={16} />} 
-                                    title="内存不足警告" 
-                                    color="yellow"
-                                    variant="light"
-                                    radius="md"
-                                    sx={{
-                                        "& .mantine-Alert-icon": {
-                                            "display": "flex",
-                                            "alignItems": "center"
-                                        },
-                                        "& .mantine-Alert-title": {
-                                            "display": "flex",
-                                            "alignItems": "center"
-                                        }
-                                    }}
-                                >
+                                    <Alert 
+                                        icon={<IconAlertCircle size={16} />} 
+                                        title="内存不足警告" 
+                                        color="yellow"
+                                        variant="light"
+                                        radius="md"
+                                        sx={{
+                                            "& .mantine-Alert-icon": {
+                                                "display": "flex",
+                                                "alignItems": "center"
+                                            },
+                                            "& .mantine-Alert-title": {
+                                                "display": "flex",
+                                                "alignItems": "center"
+                                            }
+                                        }}
+                                    >
                                         <Text size="sm">
                                             建议至少分配 <Code>4 GB</Code> 内存以获得最佳性能。
                                         </Text>
@@ -554,7 +690,18 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                                 <SideBySide 
                                     leftSide={
                                         <Group noWrap align="center">
-                                            <Text size="sm" color="dimmed" sx={{ display: "flex", alignItems: "center" }}>
+                                            <Text 
+                                                size="sm" 
+                                                color="dimmed" 
+                                                sx={{ 
+                                                    display: "flex", 
+                                                    alignItems: "center",
+                                                    fontSize: '0.9rem',
+                                                    [theme.fn.smallerThan('sm')]: {
+                                                        fontSize: '0.75rem'
+                                                    }
+                                                }}
+                                            >
                                                 快速生成 Minecraft 服务器启动脚本
                                             </Text>
                                         </Group>
