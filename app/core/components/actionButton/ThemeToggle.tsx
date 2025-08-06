@@ -12,10 +12,29 @@ export function ThemeToggle({ filled = false }: ActionButtonOptions): ReactEleme
     const isDark = colorScheme === "dark";
 
     return (
-        <ActionIcon color="green" variant={filled ? "filled" : "hover"} size="lg" title={`Switch to ${isDark ? "light" : "dark"} mode`} onClick={() => {
-            toggleColorScheme();
-        }}>
-            {isDark ? <IconSun /> : <IconMoon />}
+        <ActionIcon 
+            variant={filled ? "filled" : "light"}
+            color={isDark ? "yellow" : "blue"}
+            size="md" 
+            radius="xl"
+            title={`切换到${isDark ? "浅色" : "深色"}模式`} 
+            onClick={() => {
+                toggleColorScheme();
+            }}
+            sx={{
+                "display": "flex",
+                "alignItems": "center",
+                "justifyContent": "center",
+                "transition": "all 0.3s ease",
+                "&:hover": {
+                    "transform": "scale(1.1) rotate(15deg)",
+                    "boxShadow": isDark 
+                        ? "0 4px 12px rgba(255, 193, 7, 0.4)" 
+                        : "0 4px 12px rgba(102, 126, 234, 0.4)"
+                }
+            }}
+        >
+            {isDark ? <IconSun size={16} /> : <IconMoon size={16} />}
         </ActionIcon>
     );
 }

@@ -1,5 +1,5 @@
 import { ReactElement } from "react";
-import { Link, Routes } from "blitz";
+import { Link } from "blitz";
 import { ActionIcon } from "@mantine/core";
 import { IconHome } from "@tabler/icons";
 import { ActionButtonOptions } from "./interface/ActionButtonOptions";
@@ -9,8 +9,19 @@ import { ActionButtonOptions } from "./interface/ActionButtonOptions";
  */
 export function HomeLink({ filled = false }: ActionButtonOptions): ReactElement {
     return (
-        <Link href={Routes.Home()}>
-            <ActionIcon color="green" size="lg" variant={filled ? "filled" : "hover"} title="Return to the home page">
+        <Link href="/">
+            <ActionIcon 
+                color="green" 
+                size="lg" 
+                radius="xl"
+                variant={filled ? "filled" : "light"} 
+                title="返回首页"
+                sx={{
+                    "display": "flex",
+                    "alignItems": "center",
+                    "justifyContent": "center"
+                }}
+            >
                 <IconHome />
             </ActionIcon>
         </Link>

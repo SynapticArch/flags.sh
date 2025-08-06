@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { Center, Group, Paper, Text, TextInput, Title, Switch, Code, ActionIcon, useMantineColorScheme, Select } from "@mantine/core";
+import { Center, Group, Paper, Text, TextInput, Title, Switch, Code, ActionIcon, useMantineColorScheme, Select, Container, Badge, Divider, Alert } from "@mantine/core";
 import { InputCaption, Label, MarkedSlider, saveText, SelectDescription, SideBySide } from "@encode42/mantine-extras";
-import { IconAlertCircle, IconArchive, IconDownload, IconTool } from "@tabler/icons";
+import { IconAlertCircle, IconArchive, IconDownload, IconTool, IconServer, IconSettings, IconCode, IconCopy, IconCheck } from "@tabler/icons";
 import { Prism } from "@mantine/prism";
 import { Layout } from "../core/layout/Layout";
 import { PageTitle } from "../core/components/PageTitle";
@@ -58,6 +58,7 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
     const defaultFilename = "server.jar";
     const [filename, setFileName] = useState<string>(defaultFilename);
     const [memory, setMemory] = useState<number>(4);
+    const [copied, setCopied] = useState(false);
 
     const [toggles, setToggles] = useState({
         "gui": false,
@@ -76,6 +77,17 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
     const [openFlagModal, setOpenFlagModal] = useState(false);
 
     const [disabled, setDisabled] = useState({ ...selectedFlags.disabled, ...environment.disabled });
+
+    // 复制到剪贴板
+    const copyToClipboard = async () => {
+        try {
+            await navigator.clipboard.writeText(result);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch (err) {
+            console.error('复制失败:', err);
+        }
+    };
 
     // 环境开关变化时
     useEffect(() => {
@@ -127,155 +139,435 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
 
     return (
         <>
+            {/* 背景渐变 */}
+            <div style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                background: isDark 
+                    ? 'linear-gradient(135deg, #1a1b1e 0%, #25262b 50%, #2c2e33 100%)'
+                    : 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%)',
+                zIndex: -1
+            }} />
+
             {/* 控制中心 */}
-            <Center sx={{
-                "height": "100%"
-            }}>
-                <Paper padding="md" shadow="sm" withBorder sx={theme => ({
-                    "width": "100%",
-                    "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0]
-                })}>
-                    <Group direction="column" grow>
-                        <PageTitle />
-                        <Group grow sx={{
-                            "alignItems": "flex-start"
-                        }}>
-                            {/* 左侧选项 */}
-                            <Group direction="column" grow>
-                                {/* 文件名选择器 */}
-                                <InputCaption text="用于启动服务器的文件。位于与您的配置文件相同的目录中。">
-                                    <Label label="文件名">
-                                        <TextInput defaultValue={defaultFilename} error={invalidFilename} icon={<IconArchive />} onChange={event => {
-                                            const value = event.target.value;
-
-                                            // 确保输入有效
-                                            if (!value.includes(".jar")) {
-                                                setInvalidFilename("文件名必须以 .jar 结尾");
-                                            } else {
-                                                setInvalidFilename(false);
-                                                setFileName(event.target.value);
-                                            }
-                                        }}/>
-                                    </Label>
-                                </InputCaption>
-
-                                {/* 内存选择器 */}
-                                <Label label="内存" icon={
-                                    <ActionIcon size="xs" variant="transparent" onClick={() => {
-                                        setOpenMemoryModal(true);
-                                    }}>
-                                        <IconTool />
-                                    </ActionIcon>
-                                }>
-                                    <MarkedSlider interval={4} step={0.5} min={0.5} max={24} value={memory} thumbLabel="内存分配滑块" label={value => {
-                                        return `${value.toFixed(1)} GB`;
-                                    }} intervalLabel={value => {
-                                        return `${value} GB`;
-                                    }} onChange={value => {
-                                        setMemory(value);
-                                    }}/>
-                                </Label>
+            <Container size="lg" style={{ paddingTop: "2rem", paddingBottom: "2rem" }}>
+                <Center sx={{ minHeight: "100vh", padding: "2rem 0" }}>
+                    <Paper 
+                        padding="xl" 
+                        shadow="xl" 
+                        withBorder 
+                        radius="lg"
+                        sx={theme => ({
+                            "width": "100%",
+                            "maxWidth": "1200px",
+                            "backgroundColor": isDark ? theme.colors.dark[7] : theme.white,
+                            "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
+                            "backdropFilter": "blur(10px)",
+                            "transition": "all 0.3s ease",
+                            "&:hover": {
+                                "transform": "translateY(-2px)",
+                                "boxShadow": theme.shadows.xl
+                            }
+                        })}
+                    >
+                        <Group direction="column" spacing="xl" grow>
+                            {/* 标题区域 */}
+                            <Group position="apart" align="center">
+                                <PageTitle />
+                                <Badge 
+                                    size="lg" 
+                                    variant="gradient" 
+                                    gradient={{ from: 'blue', to: 'cyan' }}
+                                    leftSection={<IconServer size={16} />}
+                                    sx={{
+                                        "display": "flex",
+                                        "alignItems": "center",
+                                        "justifyContent": "center",
+                                        "& .mantine-Badge-leftSection": {
+                                            "display": "flex",
+                                            "alignItems": "center"
+                                        }
+                                    }}
+                                >
+                                    Minecraft 启动脚本生成器
+                                </Badge>
                             </Group>
 
-                            {/* 右侧选项 */}
-                            <Group direction="column" grow>
-                                {/* 标志选择器 */}
-                                <Label label="标志" icon={
-                                    <ActionIcon size="xs" variant="transparent" onClick={() => {
-                                        setOpenFlagModal(true);
-                                    }}>
-                                        <IconTool />
-                                    </ActionIcon>
-                                }>
-                                    <Select value={selectedFlags.key} itemComponent={SelectDescription} styles={theme => ({
-                                        "dropdown": {
-                                            "background": isDark ? theme.colors.dark[8] : theme.colors.gray[0]
-                                        }
-                                    })} onChange={value => {
-                                        if (!value) {
-                                            return;
-                                        }
+                            <Divider />
 
-                                        setSelectedFlags(Flags.types[value] ?? selectedFlags);
-                                    }} data={flagSelectors} />
-                                </Label>
+                            {/* 主要内容区域 */}
+                            <Group grow align="flex-start" spacing="xl">
+                                {/* 左侧配置面板 */}
+                                <Paper 
+                                    padding="lg" 
+                                    radius="md" 
+                                    withBorder
+                                    sx={theme => ({
+                                        "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
+                                        "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
+                                        "transition": "all 0.2s ease",
+                                        "&:hover": {
+                                            "transform": "translateY(-1px)",
+                                            "boxShadow": theme.shadows.md
+                                        }
+                                    })}
+                                >
+                                    <Group direction="column" spacing="lg">
+                                        <Group position="apart" align="center">
+                                            <Group align="center" spacing="xs">
+                                                <IconSettings size={20} style={{ display: "flex", alignItems: "center" }} />
+                                                <Text size="lg" weight={600} color={isDark ? "white" : "dark"} sx={{ display: "flex", alignItems: "center" }}>
+                                                    服务器配置
+                                                </Text>
+                                            </Group>
+                                        </Group>
 
-                                {/* 杂项开关 */}
-                                <InputCaption text="启用服务器的GUI控制面板。在没有桌面的环境中自动禁用。">
-                                    <Switch label="GUI" checked={!disabled.gui && toggles.gui} disabled={disabled.gui} onChange={event => {
-                                        setToggles({ ...toggles, "gui": event.target.checked });
-                                    }} />
-                                </InputCaption>
-                                <InputCaption text={`在服务器崩溃或停止后自动重启。按CTRL + C退出脚本。`}>
-                                    <Switch label="自动重启" checked={!disabled.autoRestart && toggles.autoRestart} disabled={disabled.autoRestart} onChange={event => {
-                                        setToggles({ ...toggles, "autoRestart": event.target.checked });
-                                    }} />
-                                </InputCaption>
+                                        {/* 文件名选择器 */}
+                                        <InputCaption text="用于启动服务器的文件。位于与您的配置文件相同的目录中。">
+                                            <Label label="文件名">
+                                                <TextInput 
+                                                    defaultValue={defaultFilename} 
+                                                    error={invalidFilename} 
+                                                    icon={<IconArchive />} 
+                                                    radius="md"
+                                                    styles={theme => ({
+                                                        "input": {
+                                                            "transition": "all 0.2s ease",
+                                                            "&:focus": {
+                                                                "transform": "scale(1.02)"
+                                                            }
+                                                        }
+                                                    })}
+                                                    onChange={event => {
+                                                        const value = event.target.value;
+
+                                                        // 确保输入有效
+                                                        if (!value.includes(".jar")) {
+                                                            setInvalidFilename("文件名必须以 .jar 结尾");
+                                                        } else {
+                                                            setInvalidFilename(false);
+                                                            setFileName(event.target.value);
+                                                        }
+                                                    }}
+                                                />
+                                            </Label>
+                                        </InputCaption>
+
+                                        {/* 内存选择器 */}
+                                        <Label label="内存分配" icon={
+                                            <ActionIcon 
+                                                size="xs" 
+                                                variant="light" 
+                                                color="blue"
+                                                radius="xl"
+                                                onClick={() => {
+                                                    setOpenMemoryModal(true);
+                                                }}
+                                                sx={{
+                                                    "display": "flex",
+                                                    "alignItems": "center",
+                                                    "justifyContent": "center"
+                                                }}
+                                            >
+                                                <IconTool />
+                                            </ActionIcon>
+                                        }>
+                                            <MarkedSlider 
+                                                interval={4} 
+                                                step={0.5} 
+                                                min={0.5} 
+                                                max={24} 
+                                                value={memory} 
+                                                thumbLabel="内存分配滑块" 
+                                                label={value => `${value.toFixed(1)} GB`}
+                                                intervalLabel={value => `${value} GB`}
+                                                onChange={value => {
+                                                    setMemory(value);
+                                                }}
+                                                styles={theme => ({
+                                                    "thumb": {
+                                                        "transition": "all 0.2s ease",
+                                                        "&:hover": {
+                                                            "transform": "scale(1.1)"
+                                                        }
+                                                    }
+                                                })}
+                                            />
+                                        </Label>
+
+                                        {/* 标志选择器 */}
+                                        <Label label="优化标志" icon={
+                                            <ActionIcon 
+                                                size="xs" 
+                                                variant="light" 
+                                                color="green"
+                                                radius="xl"
+                                                onClick={() => {
+                                                    setOpenFlagModal(true);
+                                                }}
+                                                sx={{
+                                                    "display": "flex",
+                                                    "alignItems": "center",
+                                                    "justifyContent": "center"
+                                                }}
+                                            >
+                                                <IconTool />
+                                            </ActionIcon>
+                                        }>
+                                            <Select 
+                                                value={selectedFlags.key} 
+                                                itemComponent={SelectDescription} 
+                                                radius="md"
+                                                styles={theme => ({
+                                                    "dropdown": {
+                                                        "background": isDark ? theme.colors.dark[8] : theme.colors.gray[0]
+                                                    },
+                                                    "input": {
+                                                        "transition": "all 0.2s ease",
+                                                        "&:focus": {
+                                                            "transform": "scale(1.02)"
+                                                        }
+                                                    }
+                                                })} 
+                                                onChange={value => {
+                                                    if (!value) {
+                                                        return;
+                                                    }
+
+                                                    setSelectedFlags(Flags.types[value] ?? selectedFlags);
+                                                }} 
+                                                data={flagSelectors} 
+                                            />
+                                        </Label>
+                                    </Group>
+                                </Paper>
+
+                                {/* 右侧选项面板 */}
+                                <Paper 
+                                    padding="lg" 
+                                    radius="md" 
+                                    withBorder
+                                    sx={theme => ({
+                                        "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
+                                        "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
+                                        "transition": "all 0.2s ease",
+                                        "&:hover": {
+                                            "transform": "translateY(-1px)",
+                                            "boxShadow": theme.shadows.md
+                                        }
+                                    })}
+                                >
+                                    <Group direction="column" spacing="lg">
+                                        <Group position="apart" align="center">
+                                            <Group align="center" spacing="xs">
+                                                <IconSettings size={20} style={{ display: "flex", alignItems: "center" }} />
+                                                <Text size="lg" weight={600} color={isDark ? "white" : "dark"} sx={{ display: "flex", alignItems: "center" }}>
+                                                    高级选项
+                                                </Text>
+                                            </Group>
+                                        </Group>
+
+                                        {/* 杂项开关 */}
+                                        <InputCaption text="启用服务器的GUI控制面板。在没有桌面的环境中自动禁用。">
+                                            <Switch 
+                                                label="GUI 界面" 
+                                                checked={!disabled.gui && toggles.gui} 
+                                                disabled={disabled.gui} 
+                                                styles={theme => ({
+                                                    "root": {
+                                                        "transition": "all 0.2s ease"
+                                                    }
+                                                })}
+                                                onChange={event => {
+                                                    setToggles({ ...toggles, "gui": event.target.checked });
+                                                }} 
+                                            />
+                                        </InputCaption>
+                                        
+                                        <InputCaption text="在服务器崩溃或停止后自动重启。按CTRL + C退出脚本。">
+                                            <Switch 
+                                                label="自动重启" 
+                                                checked={!disabled.autoRestart && toggles.autoRestart} 
+                                                disabled={disabled.autoRestart} 
+                                                styles={theme => ({
+                                                    "root": {
+                                                        "transition": "all 0.2s ease"
+                                                    }
+                                                })}
+                                                onChange={event => {
+                                                    setToggles({ ...toggles, "autoRestart": event.target.checked });
+                                                }} 
+                                            />
+                                        </InputCaption>
+                                    </Group>
+                                </Paper>
+                            </Group>
+
+                            {/* 结果区域 */}
+                            <Paper 
+                                padding="lg" 
+                                radius="md" 
+                                withBorder
+                                sx={theme => ({
+                                    "backgroundColor": isDark ? theme.colors.dark[8] : theme.colors.gray[1],
+                                    "border": `1px solid ${isDark ? theme.colors.dark[4] : theme.colors.gray[2]}`,
+                                    "transition": "all 0.2s ease",
+                                    "&:hover": {
+                                        "transform": "translateY(-1px)",
+                                        "boxShadow": theme.shadows.md
+                                    }
+                                })}
+                            >
+                                <Group direction="column" spacing="md">
+                                    <Group position="apart" align="center">
+                                        <Label label={
+                                            <Group align="center" spacing="xs">
+                                                <IconCode size={24} style={{ display: "flex", alignItems: "center" }} />
+                                                <Text size="xl" weight={700} color={isDark ? "white" : "dark"} sx={{ display: "flex", alignItems: "center" }}>
+                                                    生成的启动脚本
+                                                </Text>
+                                            </Group>
+                                        } />
+                                        
+                                        <Group spacing="xs">
+                                            <ActionIcon 
+                                                color="blue" 
+                                                variant="light" 
+                                                size="md" 
+                                                radius="xl"
+                                                title="复制到剪贴板"
+                                                onClick={copyToClipboard}
+                                                sx={{
+                                                    "display": "flex",
+                                                    "alignItems": "center",
+                                                    "justifyContent": "center"
+                                                }}
+                                            >
+                                                {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+                                            </ActionIcon>
+                                            
+                                            <ActionIcon 
+                                                color="green" 
+                                                variant="light" 
+                                                size="md" 
+                                                radius="xl"
+                                                title="下载当前脚本" 
+                                                disabled={disabled.download} 
+                                                onClick={() => {
+                                                    if (environment.file) {
+                                                        saveText(result, environment.file);
+                                                    }
+                                                }}
+                                                sx={{
+                                                    "display": "flex",
+                                                    "alignItems": "center",
+                                                    "justifyContent": "center"
+                                                }}
+                                            >
+                                                <IconDownload size={16} />
+                                            </ActionIcon>
+                                        </Group>
+                                    </Group>
+
+                                    <Prism.Tabs 
+                                        styles={theme => ({
+                                            "copy": {
+                                                "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
+                                                "borderRadius": theme.radius.xs,
+                                                "transition": "all 0.2s ease",
+                                                "&:hover": {
+                                                    "transform": "scale(1.05)"
+                                                }
+                                            },
+                                            "line": {
+                                                "whiteSpace": "pre-wrap"
+                                            },
+                                            "tab": {
+                                                "transition": "all 0.2s ease",
+                                                "&:hover": {
+                                                    "transform": "translateY(-1px)"
+                                                }
+                                            }
+                                        })} 
+                                        onTabChange={active => {
+                                            // 从标签获取选中的类型
+                                            const key = Object.keys(Environments.types)[active]; // TODO: 这是不可靠的，但tabKey不起作用
+                                            if (!key) {
+                                                return;
+                                            }
+
+                                            // 切换不适用的组件
+                                            const env = Environments.types[key];
+                                            if (!env) {
+                                                return;
+                                            }
+
+                                            setEnvironment(env);
+                                        }}
+                                    >
+                                        {environmentTabs.map(env => (
+                                            <Prism.Tab 
+                                                key={env.key} 
+                                                label={env.label} 
+                                                icon={getIcon(env.icon)} 
+                                                withLineNumbers 
+                                                language="bash"
+                                            >
+                                                {result}
+                                            </Prism.Tab>
+                                        ))}
+                                    </Prism.Tabs>
+                                </Group>
+                            </Paper>
+
+                            {/* 警告和底部链接 */}
+                            <Group direction="column" spacing="md">
+                                {/* 低内存警告 */}
+                                {memory < 4 && (
+                                                                    <Alert 
+                                    icon={<IconAlertCircle size={16} />} 
+                                    title="内存不足警告" 
+                                    color="yellow"
+                                    variant="light"
+                                    radius="md"
+                                    sx={{
+                                        "& .mantine-Alert-icon": {
+                                            "display": "flex",
+                                            "alignItems": "center"
+                                        },
+                                        "& .mantine-Alert-title": {
+                                            "display": "flex",
+                                            "alignItems": "center"
+                                        }
+                                    }}
+                                >
+                                        <Text size="sm">
+                                            建议至少分配 <Code>4 GB</Code> 内存以获得最佳性能。
+                                        </Text>
+                                    </Alert>
+                                )}
+
+                                {/* 底部链接 */}
+                                <SideBySide 
+                                    leftSide={
+                                        <Group noWrap align="center">
+                                            <Text size="sm" color="dimmed" sx={{ display: "flex", alignItems: "center" }}>
+                                                快速生成 Minecraft 服务器启动脚本
+                                            </Text>
+                                        </Group>
+                                    } 
+                                    rightSide={
+                                        <FooterRow />
+                                    } 
+                                />
                             </Group>
                         </Group>
-
-                        {/* 结果标志 */}
-                        <Label label={<Text size="xl" weight={700}>结果</Text>}>
-                            <Prism.Tabs styles={theme => ({
-                                "copy": {
-                                    "backgroundColor": isDark ? theme.colors.dark[6] : theme.colors.gray[0],
-                                    "borderRadius": theme.radius.xs
-                                },
-                                "line": {
-                                    "whiteSpace": "pre-wrap"
-                                }
-                            })} onTabChange={active => {
-                                // 从标签获取选中的类型
-                                const key = Object.keys(Environments.types)[active]; // TODO: 这是不可靠的，但tabKey不起作用
-                                if (!key) {
-                                    return;
-                                }
-
-                                // 切换不适用的组件
-                                const env = Environments.types[key];
-                                if (!env) {
-                                    return;
-                                }
-
-                                setEnvironment(env);
-                            }}>
-                                {environmentTabs.map(env => (
-                                    <Prism.Tab key={env.key} label={env.label} icon={getIcon(env.icon)} withLineNumbers language="bash">
-                                        {result}
-                                    </Prism.Tab>
-                                ))}
-                            </Prism.Tabs>
-                        </Label>
-
-                        {/* 底部链接 */}
-                        <SideBySide leftSide={
-                            <Group noWrap>
-                                {/* 下载按钮 */}
-                                <ActionIcon color="green" variant="filled" size="lg" title="下载当前脚本" disabled={disabled.download} onClick={() => {
-                                    if (environment.file) {
-                                        saveText(result, environment.file);
-                                    }
-                                }}>
-                                    <IconDownload />
-                                </ActionIcon>
-
-                                {/* 低内存警告 */}
-                                <Group spacing="xs" noWrap sx={{
-                                    "display": memory < 4 ? "" : "none"
-                                }}>
-                                    <IconAlertCircle />
-                                    <Text sx={{
-                                        "whiteSpace": "pre-wrap"
-                                    }}>建议至少分配 <Code>4 GB</Code> 内存。</Text>
-                                </Group>
-                            </Group>
-                        } rightSide={
-                            /* 杂项链接 */
-                            <FooterRow />
-                        } />
-                    </Group>
-                </Paper>
-            </Center>
+                    </Paper>
+                </Center>
+            </Container>
 
             {/* Modals */}
             <MemoryModal open={{
@@ -302,7 +594,6 @@ function Home({ environmentTabs, flagSelectors }: HomeProps) {
                 },
                 "disabled": disabled.modernVectors ?? false
             }} />
-
         </>
     );
 }
