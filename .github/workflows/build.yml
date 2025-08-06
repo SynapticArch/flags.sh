@@ -2,38 +2,32 @@ name: Build
 on:
   push:
     branches:
-    - main
+      - main
   workflow_dispatch:
 
 jobs:
   run:
     runs-on: ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@main
+      - name: Checkout
+        uses: actions/checkout@main
 
-    - name: Set up Node.js
-      uses: actions/setup-node@main
-      with:
-        node-version: 16
-        cache: yarn
+      - name: Set up Node.js
+        uses: actions/setup-node@main
+        with:
+          node-version: 16
+          cache: yarn
 
-    - name: Install dependencies
-      run: yarn install
+      - name: Install dependencies
+        run: yarn install
 
-    - name: Build pages
-      env:
-        NODE_ENV: production
-      run: yarn run export
+      - name: Build pages
+        env:
+          NODE_ENV: production
+        run: yarn run export
 
-    - name: Upload Artifacts
-      uses: actions/upload-artifact@main
-      with:
-        name: built-site
-        path: ./out
-        
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@main
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./out
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@main
+        with:
+          name: built-site
+          path: ./out
